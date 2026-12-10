@@ -293,6 +293,23 @@ class CatalogPage extends StatelessWidget {
           );
         }
 
+        if (table == 'app_services') {
+          return _pageFrame(
+            title,
+            GridView.builder(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: .82,
+              ),
+              itemCount: rows.length,
+              itemBuilder: (context, i) => _serviceCard(rows[i], icon),
+            ),
+          );
+        }
+
         return _pageFrame(
           title,
           ListView.builder(
@@ -362,6 +379,125 @@ Widget _message(String text) => Center(
         ),
       ),
     );
+
+Widget _serviceCard(Map<String, dynamic> row, IconData icon) {
+  final title = (row['title'] ??
+          row['name'] ??
+          row['service_name'] ??
+          'خدمة ALAA DESIGNER')
+      .toString();
+  final description =
+      (row['description'] ?? row['details'] ?? '').toString();
+  final imageUrl = (row['image_url'] ??
+          row['image'] ??
+          row['image_path'] ??
+          row['photo_url'] ??
+          '')
+      .toString()
+      .trim();
+
+  return Container(
+    decoration: BoxDecoration(
+      color: const Color(0xFF10243D),
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: const Color(0x44E7B943)),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x222F9FE0),
+          blurRadius: 16,
+          offset: Offset(0, 6),
+        ),
+      ],
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          flex: 6,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFF174B78), Color(0xFF09182B)],
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                  ),
+                ),
+                child: Icon(icon, size: 54, color: const Color(0xFFE7B943)),
+              ),
+              if (imageUrl.isNotEmpty)
+                Image.network(
+                  imageUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                ),
+              Positioned(
+                top: 10,
+                right: 10,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0xCC071426),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Text(
+                    'ALAA DESIGNER',
+                    style: TextStyle(
+                      color: Color(0xFFE7B943),
+                      fontSize: 9,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: .7,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          flex: 4,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(11, 10, 11, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    height: 1.35,
+                  ),
+                ),
+                if (description.isNotEmpty) ...[
+                  const SizedBox(height: 5),
+                  Expanded(
+                    child: Text(
+                      description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
 
 Widget _rowCard(Map<String, dynamic> row, IconData icon) {
   final title = (row['title'] ??
