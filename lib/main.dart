@@ -314,16 +314,23 @@ class CatalogPage extends StatelessWidget {
         if (table == 'app_services') {
           return _pageFrame(
             title,
-            GridView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: .82,
-              ),
-              itemCount: rows.length,
-              itemBuilder: (context, i) => _serviceCard(rows[i], _serviceIcon((rows[i]['title'] ?? rows[i]['name'] ?? rows[i]['service_name'] ?? '').toString())),
+            Column(
+              children: [
+                _servicesBanner(),
+                Expanded(
+                  child: GridView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: .82,
+                    ),
+                    itemCount: rows.length,
+                    itemBuilder: (context, i) => _serviceCard(rows[i], _serviceIcon((rows[i]['title'] ?? rows[i]['name'] ?? rows[i]['service_name'] ?? '').toString())),
+                  ),
+                ),
+              ],
             ),
           );
         }
@@ -395,6 +402,37 @@ Widget _message(String text) => Center(
             height: 1.8,
           ),
         ),
+      ),
+    );
+
+Widget _servicesBanner() => Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF174D86), Color(0xFF07172F)],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
+        border: Border.all(color: const Color(0x66E7B943)),
+        boxShadow: const [BoxShadow(color: Color(0x332F9FE0), blurRadius: 18)],
+      ),
+      child: Row(
+        children: [
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('خلّ علامتك التجارية', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+                Text('ما تُنسى...', style: TextStyle(color: Color(0xFFFFD34F), fontSize: 24, fontWeight: FontWeight.w900)),
+                Text('حلول إبداعية تصنع حضورك', style: TextStyle(color: Colors.white70, fontSize: 11)),
+              ],
+            ),
+          ),
+          Image.asset('assets/logo.png', width: 78, height: 68, fit: BoxFit.contain),
+        ],
       ),
     );
 
