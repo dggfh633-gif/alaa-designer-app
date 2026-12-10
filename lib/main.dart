@@ -459,6 +459,19 @@ IconData _serviceIcon(String title) {
   return Icons.design_services;
 }
 
+
+String? _serviceImageFile(String title) {
+  if (title.contains('موقع')) return '01-web-design.jpg';
+  if (title.contains('شعار') || title.contains('هوية')) return '04-brand-identity.jpg';
+  if (title.contains('إعلان') || title.contains('منشور')) return '05-advertising.jpg';
+  if (title.contains('حسابات')) return '03-social-media.jpg';
+  if (title.contains('مطبوعات') || title.contains('بروشور')) return '06-print-design.jpg';
+  if (title.contains('فيديو') || title.contains('مونتاج')) return '07-video-editing.jpg';
+  if (title.contains('تطبيق')) return '08-software-development.jpg';
+  if (title.contains('برامج') || title.contains('أنظمة')) return '02-graphic-design.jpg';
+  return null;
+}
+
 Widget _serviceCard(Map<String, dynamic> row, IconData icon) {
   final title = (row['title'] ??
           row['name'] ??
@@ -467,7 +480,7 @@ Widget _serviceCard(Map<String, dynamic> row, IconData icon) {
       .toString();
   final description =
       (row['description'] ?? row['details'] ?? '').toString();
-  final imageUrl = (row['image_url'] ??
+  final storedImageUrl = (row['image_url'] ??
           row['image'] ??
           row['image_path'] ??
           row['photo_url'] ??
@@ -475,6 +488,14 @@ Widget _serviceCard(Map<String, dynamic> row, IconData icon) {
           '')
       .toString()
       .trim();
+  final imageFile = _serviceImageFile(title);
+  final imageUrl = storedImageUrl.startsWith('http')
+      ? storedImageUrl
+      : (supabaseKey.isNotEmpty && imageFile != null
+          ? Supabase.instance.client.storage
+              .from('app-media')
+              .getPublicUrl(imageFile)
+          : '');
 
   return Container(
     decoration: BoxDecoration(
