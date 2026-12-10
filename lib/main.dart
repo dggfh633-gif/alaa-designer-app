@@ -294,7 +294,7 @@ class CatalogPage extends StatelessWidget {
                 crossAxisCount: 2,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 14,
-                childAspectRatio: .78,
+                childAspectRatio: 1.12,
               ),
               itemCount: defaults.length,
               itemBuilder: (context, i) => _serviceCard(defaults[i], _serviceIcon(defaults[i]['title'] as String)),
@@ -433,65 +433,66 @@ Widget _serviceCard(Map<String, dynamic> row, IconData icon) {
           row['image'] ??
           row['image_path'] ??
           row['photo_url'] ??
+          row['cover_url'] ??
           '')
       .toString()
       .trim();
 
   return Container(
     decoration: BoxDecoration(
-      color: const Color(0xFF10243D),
-      borderRadius: BorderRadius.circular(22),
-      border: Border.all(color: const Color(0x44E7B943)),
+      borderRadius: BorderRadius.circular(20),
+      gradient: const LinearGradient(
+        colors: [Color(0xFF123C70), Color(0xFF06152C)],
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+      ),
+      border: Border.all(color: const Color(0xFFE7B943), width: 1.15),
       boxShadow: const [
         BoxShadow(
-          color: Color(0x222F9FE0),
-          blurRadius: 16,
-          offset: Offset(0, 6),
+          color: Color(0x442F9FE0),
+          blurRadius: 15,
+          offset: Offset(0, 5),
         ),
       ],
     ),
     clipBehavior: Clip.antiAlias,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    child: Row(
       children: [
         Expanded(
-          flex: 6,
+          flex: 5,
           child: Stack(
             fit: StackFit.expand,
             children: [
               Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Color(0xFF174B78), Color(0xFF09182B)],
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
+                    colors: [Color(0xFF287AB6), Color(0xFF071A35)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
                 ),
-                child: Icon(icon, size: 54, color: const Color(0xFFE7B943)),
+                child: Icon(icon, size: 42, color: const Color(0xFFFFD34F)),
               ),
-              if (imageUrl.isNotEmpty)
+              if (imageUrl.startsWith('http'))
                 Image.network(
                   imageUrl,
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                 ),
               Positioned(
-                top: 10,
-                right: 10,
+                right: -18,
+                top: 0,
+                bottom: 0,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                  width: 34,
                   decoration: BoxDecoration(
-                    color: const Color(0xCC071426),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Text(
-                    'ALAA DESIGNER',
-                    style: TextStyle(
-                      color: Color(0xFFE7B943),
-                      fontSize: 9,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: .7,
+                    border: Border(
+                      right: BorderSide(
+                        color: const Color(0xFFFFD34F).withOpacity(.8),
+                        width: 2,
+                      ),
                     ),
+                    borderRadius: BorderRadius.circular(50),
                   ),
                 ),
               ),
@@ -499,38 +500,54 @@ Widget _serviceCard(Map<String, dynamic> row, IconData icon) {
           ),
         ),
         Expanded(
-          flex: 4,
+          flex: 5,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(11, 10, 11, 8),
+            padding: const EdgeInsets.fromLTRB(9, 8, 10, 8),
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  maxLines: 2,
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
                     height: 1.35,
                   ),
                 ),
                 if (description.isNotEmpty) ...[
-                  const SizedBox(height: 5),
-                  Expanded(
-                    child: Text(
-                      description,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 11,
-                        height: 1.4,
-                      ),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 10,
+                      height: 1.3,
                     ),
                   ),
                 ],
+                const SizedBox(height: 7),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Container(
+                    width: 27,
+                    height: 27,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFFFC928),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.chevron_left,
+                      color: Color(0xFF071426),
+                      size: 22,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
