@@ -284,6 +284,24 @@ class CatalogPage extends StatelessWidget {
 
         final rows = snapshot.data ?? [];
 
+        if (rows.isEmpty && table == 'app_services') {
+          final defaults = _defaultServices;
+          return _pageFrame(
+            title,
+            GridView.builder(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 14,
+                childAspectRatio: .78,
+              ),
+              itemCount: defaults.length,
+              itemBuilder: (context, i) => _serviceCard(defaults[i], _serviceIcon(defaults[i]['title'] as String)),
+            ),
+          );
+        }
+
         if (rows.isEmpty) {
           return _pageFrame(
             title,
@@ -305,7 +323,7 @@ class CatalogPage extends StatelessWidget {
                 childAspectRatio: .82,
               ),
               itemCount: rows.length,
-              itemBuilder: (context, i) => _serviceCard(rows[i], icon),
+              itemBuilder: (context, i) => _serviceCard(rows[i], _serviceIcon((rows[i]['title'] ?? rows[i]['name'] ?? rows[i]['service_name'] ?? '').toString())),
             ),
           );
         }
@@ -379,6 +397,29 @@ Widget _message(String text) => Center(
         ),
       ),
     );
+
+const List<Map<String, dynamic>> _defaultServices = [
+  {'title': 'تصميم الشعارات والهويات التجارية', 'description': 'هوية بصرية تميّز علامتك وتبقى في الذاكرة.'},
+  {'title': 'تصميم الإعلانات والمنشورات', 'description': 'تصاميم جذابة توصل رسالتك بوضوح.'},
+  {'title': 'تصميم المواقع الإلكترونية', 'description': 'مواقع عصرية بتجربة استخدام سهلة.'},
+  {'title': 'تصميم وبرمجة التطبيقات', 'description': 'أفكارك تتحول إلى تطبيقات عملية.'},
+  {'title': 'تصميم البرامج والأنظمة', 'description': 'حلول رقمية تساعدك على تنظيم عملك.'},
+  {'title': 'إدارة حسابات التواصل الاجتماعي', 'description': 'حضور رقمي منظم ومحتوى مستمر.'},
+  {'title': 'تصميم المطبوعات والبروشورات', 'description': 'مطبوعات احترافية بهوية متناسقة.'},
+  {'title': 'المونتاج وتصميم الفيديوهات', 'description': 'محتوى مرئي إبداعي يلفت الانتباه.'},
+];
+
+IconData _serviceIcon(String title) {
+  if (title.contains('شعار') || title.contains('هوية')) return Icons.auto_awesome;
+  if (title.contains('إعلان') || title.contains('منشور')) return Icons.campaign;
+  if (title.contains('موقع')) return Icons.language;
+  if (title.contains('تطبيق')) return Icons.phone_iphone;
+  if (title.contains('برامج') || title.contains('أنظمة')) return Icons.code;
+  if (title.contains('حسابات')) return Icons.groups;
+  if (title.contains('مطبوعات') || title.contains('بروشور')) return Icons.print;
+  if (title.contains('فيديو') || title.contains('مونتاج')) return Icons.movie;
+  return Icons.design_services;
+}
 
 Widget _serviceCard(Map<String, dynamic> row, IconData icon) {
   final title = (row['title'] ??
