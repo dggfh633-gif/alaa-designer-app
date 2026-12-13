@@ -142,8 +142,10 @@ class _BrandMark extends StatelessWidget {
             ),
           ],
         ),
-        child: const Icon(Icons.all_inclusive_rounded,
-            color: Colors.white, size: 27),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.asset('assets/alaa_logo.jpg', fit: BoxFit.cover),
+        ),
       );
 }
 
