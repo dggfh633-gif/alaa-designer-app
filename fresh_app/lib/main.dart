@@ -72,7 +72,7 @@ class _MainShellState extends State<MainShell> {
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: Image.asset('assets/alaa_logo.jpg',
-                width: 46, height: 46, fit: BoxFit.cover),
+                width: 54, height: 54, fit: BoxFit.contain),
           ),
           const SizedBox(width: 10),
           const Column(
@@ -153,7 +153,7 @@ class HomePage extends StatelessWidget {
                     width: 220,
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                        color: Colors.black,
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(16)),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
