@@ -402,166 +402,198 @@ class _ServicesPageState extends State<ServicesPage> {
 
 class PackagesPage extends StatelessWidget {
   const PackagesPage({super.key});
-  static const packages = [
-    ('باقة الانطلاقة الرقمية', 'للمشاريع الناشئة وبداية حضور احترافي',
-        Icons.rocket_launch_rounded, 'تفاصيل الباقة عند الطلب'),
-    ('باقة الهوية المتكاملة', 'لبناء علامة تجارية واضحة ومميزة',
-        Icons.workspace_premium_rounded, 'تفاصيل الباقة عند الطلب'),
-    ('باقة الحضور الرقمي', 'لتطوير حضورك عبر المنصات الرقمية',
-        Icons.public_rounded, 'تفاصيل الباقة عند الطلب'),
-  ];
   @override
-  Widget build(BuildContext context) => ListView(
-        padding: const EdgeInsets.all(18),
-        children: [
-          const SectionHeading(title: 'باقاتنا',
-              subtitle: 'اختر الباقة الأقرب لاحتياج مشروعك'),
-          const SizedBox(height: 16),
-          ...packages.map((p) => Container(
-                margin: const EdgeInsets.only(bottom: 14),
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: const Color(0xFFDCEBFA)),
-                    boxShadow: const [BoxShadow(
-                        color: Color(0x0D0A2855),
-                        blurRadius: 14, offset: Offset(0, 5))]),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 52, height: 52,
-                      decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                              colors: [brandBlue, brandCyan]),
-                          borderRadius: BorderRadius.circular(16)),
-                      child: Icon(p.$3, color: Colors.white, size: 27),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(p.$1, style: const TextStyle(
-                        color: brandNavy, fontSize: 18,
-                        fontWeight: FontWeight.w900)),
-                    const SizedBox(height: 6),
-                    Text(p.$2, style: const TextStyle(
-                        color: Colors.blueGrey, fontSize: 12)),
-                    const SizedBox(height: 13),
-                    Row(children: [
-                      const Icon(Icons.info_outline,
-                          size: 17, color: brandBlue),
-                      const SizedBox(width: 6),
-                      Text(p.$4, style: const TextStyle(
-                          color: brandBlue, fontWeight: FontWeight.w700,
-                          fontSize: 12)),
-                    ]),
-                    const SizedBox(height: 14),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton(
-                        onPressed: () => _requestDialog(context, p.$1),
-                        child: const Text('استفسر عن الباقة'),
-                      ),
-                    )
-                  ],
-                ),
-              )),
-        ],
+  Widget build(BuildContext context) => const RemoteContentPage(
+        title: 'باقاتنا',
+        subtitle: 'باقات متنوعة، والتفاصيل والأسعار عند الطلب',
+        table: 'app_packages',
+        select: 'name,tier,description,services,image_url,is_active,sort_order',
+        titleField: 'name',
+        descriptionField: 'description',
+        imageField: 'image_url',
+        detailField: 'tier',
       );
 }
 
 class OffersPage extends StatelessWidget {
   const OffersPage({super.key});
   @override
-  Widget build(BuildContext context) => ListView(
-        padding: const EdgeInsets.all(18),
-        children: [
-          const SectionHeading(title: 'العروض والتخفيضات',
-              subtitle: 'عروض استثنائية، وفرص مميزة'),
-          const SizedBox(height: 18),
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(24),
-                gradient: const LinearGradient(
-                    colors: [brandNavy, brandBlue, brandCyan],
-                    begin: Alignment.topRight, end: Alignment.bottomLeft)),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.local_offer_rounded,
-                    color: Colors.white, size: 36),
-                SizedBox(height: 16),
-                Text('ترقبوا عروضنا القادمة',
-                    style: TextStyle(color: Colors.white,
-                        fontSize: 22, fontWeight: FontWeight.w900)),
-                SizedBox(height: 8),
-                Text('نعمل على تجهيز عروض مميزة لخدمات التصميم والحلول الرقمية.',
-                    style: TextStyle(color: Color(0xFFE1F4FF),
-                        height: 1.8, fontSize: 13)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          const InfoCard(
-              icon: Icons.notifications_active_outlined,
-              title: 'ابقَ على اطلاع',
-              subtitle: 'ستظهر العروض النشطة هنا عند إضافتها من لوحة الإدارة.'),
-        ],
+  Widget build(BuildContext context) => const RemoteContentPage(
+        title: 'العروض والتخفيضات',
+        subtitle: 'عروض استثنائية، وفرص مميزة',
+        table: 'app_offers',
+        select: 'title,description,image_url,discount,is_active,sort_order',
+        titleField: 'title',
+        descriptionField: 'description',
+        imageField: 'image_url',
+        detailField: 'discount',
       );
 }
 
 class PortfolioPage extends StatelessWidget {
   const PortfolioPage({super.key});
-  static const works = [
-    (Icons.storefront_rounded, 'الهويات التجارية'),
-    (Icons.ads_click_rounded, 'التصاميم الإعلانية'),
-    (Icons.web_rounded, 'المواقع الإلكترونية'),
-    (Icons.phone_iphone_rounded, 'التطبيقات والواجهات'),
-  ];
+  @override
+  Widget build(BuildContext context) => const RemoteContentPage(
+        title: 'معرض أعمالنا',
+        subtitle: 'نماذج من مشاريعنا الإبداعية',
+        table: 'app_projects',
+        select: 'title,category,description,image_url,images,is_active,sort_order',
+        titleField: 'title',
+        descriptionField: 'description',
+        imageField: 'image_url',
+        detailField: 'category',
+      );
+}
+
+class RemoteContentPage extends StatefulWidget {
+  const RemoteContentPage({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.table,
+    required this.select,
+    required this.titleField,
+    required this.descriptionField,
+    required this.imageField,
+    required this.detailField,
+  });
+  final String title, subtitle, table, select;
+  final String titleField, descriptionField, imageField, detailField;
+
+  @override
+  State<RemoteContentPage> createState() => _RemoteContentPageState();
+}
+
+class _RemoteContentPageState extends State<RemoteContentPage> {
+  Future<List<Map<String, dynamic>>>? _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  void _load() {
+    final client = SupabaseConfig.client;
+    setState(() {
+      _future = client == null
+          ? Future.error('إعدادات الاتصال بقاعدة البيانات غير مكتملة.')
+          : client.from(widget.table).select(widget.select)
+              .eq('is_active', true).order('sort_order')
+              .then((rows) => List<Map<String, dynamic>>.from(rows));
+    });
+  }
+
   @override
   Widget build(BuildContext context) => ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          const SectionHeading(title: 'معرض أعمالنا',
-              subtitle: 'مساحة لعرض نماذج من مشاريعنا الإبداعية'),
+          SectionHeading(title: widget.title, subtitle: widget.subtitle),
           const SizedBox(height: 16),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: works.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2, crossAxisSpacing: 12,
-                mainAxisSpacing: 12, childAspectRatio: .95),
-            itemBuilder: (context, i) => Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFDCEBFA))),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 68, height: 68,
+          FutureBuilder<List<Map<String, dynamic>>>(
+            future: _future,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Padding(
+                  padding: EdgeInsets.all(36),
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+              if (snapshot.hasError) {
+                return InfoCard(
+                  icon: Icons.cloud_off_rounded,
+                  title: 'تعذر تحميل المحتوى',
+                  subtitle: 'تحقق من الاتصال وصلاحيات القراءة في قاعدة البيانات، ثم أعد المحاولة.',
+                );
+              }
+              final rows = snapshot.data ?? [];
+              if (rows.isEmpty) {
+                return const InfoCard(
+                  icon: Icons.inbox_outlined,
+                  title: 'لا يوجد محتوى منشور حالياً',
+                  subtitle: 'سيظهر المحتوى هنا بعد إضافته ونشره من لوحة الإدارة.',
+                );
+              }
+              return Column(
+                children: rows.map((row) {
+                  final title = (row[widget.titleField] ?? '').toString();
+                  final description = (row[widget.descriptionField] ?? '').toString();
+                  final imageUrl = (row[widget.imageField] ?? '').toString();
+                  final detail = (row[widget.detailField] ?? '').toString();
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 13),
+                    padding: const EdgeInsets.all(13),
                     decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                            colors: [brandNavy, brandBlue, brandCyan]),
-                        borderRadius: BorderRadius.circular(20)),
-                    child: Icon(works[i].$1,
-                        color: Colors.white, size: 34),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(works[i].$2, textAlign: TextAlign.center,
-                      style: const TextStyle(color: brandNavy,
-                          fontWeight: FontWeight.w800, fontSize: 13)),
-                ],
-              ),
-            ),
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(19),
+                      border: Border.all(color: const Color(0xFFDCEBFA)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (imageUrl.isNotEmpty)
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: Image.network(
+                              imageUrl,
+                              width: double.infinity,
+                              height: widget.table == 'app_projects' ? 190 : 145,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const SizedBox(
+                                height: 90,
+                                child: Center(child: Icon(Icons.image_not_supported_outlined)),
+                              ),
+                            ),
+                          )
+                        else
+                          Container(
+                            height: 76,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(colors: [brandNavy, brandBlue, brandCyan]),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: const Center(child: Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 32)),
+                          ),
+                        const SizedBox(height: 12),
+                        Text(title, style: const TextStyle(
+                          color: brandNavy, fontSize: 17, fontWeight: FontWeight.w900)),
+                        if (detail.isNotEmpty) ...[
+                          const SizedBox(height: 5),
+                          Text(
+                            widget.table == 'app_offers' ? 'خصم: $detail%' : detail,
+                            style: const TextStyle(color: brandBlue, fontWeight: FontWeight.w700, fontSize: 12),
+                          ),
+                        ],
+                        if (description.isNotEmpty) ...[
+                          const SizedBox(height: 7),
+                          Text(description, style: const TextStyle(color: Colors.blueGrey, height: 1.6, fontSize: 12)),
+                        ],
+                        if (widget.table == 'app_packages') ...[
+                          const SizedBox(height: 8),
+                          const Text('السعر والتفاصيل عند الطلب',
+                            style: TextStyle(color: brandBlue, fontWeight: FontWeight.w800, fontSize: 12)),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton(
+                              onPressed: () => _requestDialog(context, title),
+                              child: const Text('استفسر عن الباقة'),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  );
+                }).toList(),
+              );
+            },
           ),
-          const SizedBox(height: 14),
-          const Text('سيتم عرض صور المشاريع الفعلية عند ربط معرض الأعمال.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.blueGrey, fontSize: 11)),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _load,
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text('تحديث المحتوى'),
+          ),
         ],
       );
 }
