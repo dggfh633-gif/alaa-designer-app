@@ -1,54 +1,46 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-const Color brandBlue = Color(0xFF1976D2);
-const Color brandCyan = Color(0xFF29B6F6);
-const Color brandNavy = Color(0xFF0A2855);
-const Color brandSky = Color(0xFF4FC3F7);
+const brandBlue = Color(0xFF1976D2);
+const brandCyan = Color(0xFF29B6F6);
+const brandNavy = Color(0xFF0A2855);
+const brandSky = Color(0xFF4FC3F7);
+const pageBg = Color(0xFFF4F8FD);
 
-void main() => runApp(const AlaaDesignerFreshApp());
+void main() => runApp(const AlaaDesignerApp());
 
-class AlaaDesignerFreshApp extends StatelessWidget {
-  const AlaaDesignerFreshApp({super.key});
+class AlaaDesignerApp extends StatelessWidget {
+  const AlaaDesignerApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'ALAA DESIGNER',
-      debugShowCheckedModeBanner: false,
-      locale: const Locale('ar'),
-      supportedLocales: const [Locale('ar'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: brandBlue,
-          primary: brandBlue,
-          secondary: brandCyan,
-          surface: Colors.white,
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'ALAA DESIGNER',
+        debugShowCheckedModeBanner: false,
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        theme: ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(seedColor: brandBlue),
+          scaffoldBackgroundColor: pageBg,
+          fontFamily: 'Roboto',
         ),
-        scaffoldBackgroundColor: const Color(0xFFF4F8FD),
-        fontFamily: 'Roboto',
-      ),
-      home: const Directionality(
-        textDirection: TextDirection.rtl,
-        child: FreshHomeScreen(),
-      ),
-    );
-  }
+        home: const Directionality(
+          textDirection: TextDirection.rtl,
+          child: MainShell(),
+        ),
+      );
 }
 
-class FreshHomeScreen extends StatefulWidget {
-  const FreshHomeScreen({super.key});
-
+class MainShell extends StatefulWidget {
+  const MainShell({super.key});
   @override
-  State<FreshHomeScreen> createState() => _FreshHomeScreenState();
+  State<MainShell> createState() => _MainShellState();
 }
 
-class _FreshHomeScreenState extends State<FreshHomeScreen> {
-  int selectedIndex = 0;
-
-  static const destinations = [
+class _MainShellState extends State<MainShell> {
+  int index = 0;
+  static const tabs = [
     ('الرئيسية', Icons.home_rounded),
     ('الخدمات', Icons.auto_awesome_rounded),
     ('الباقات', Icons.workspace_premium_rounded),
@@ -59,325 +51,547 @@ class _FreshHomeScreenState extends State<FreshHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final current = destinations[selectedIndex].$1;
+    final pages = [
+      HomePage(onNavigate: (i) => setState(() => index = i)),
+      const ServicesPage(),
+      const PackagesPage(),
+      const OffersPage(),
+      const PortfolioPage(),
+      const AccountPage(),
+    ];
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF4F8FD),
-        titleSpacing: 20,
-        title: const Row(
-          children: [
-            _BrandMark(),
-            SizedBox(width: 11),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('ALAA DESIGNER',
-                    style: TextStyle(
+        backgroundColor: pageBg,
+        titleSpacing: 18,
+        title: Row(children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.asset('assets/alaa_logo.jpg',
+                width: 46, height: 46, fit: BoxFit.cover),
+          ),
+          const SizedBox(width: 10),
+          const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('ALAA DESIGNER',
+                  style: TextStyle(
                       color: brandNavy,
                       fontSize: 16,
                       fontWeight: FontWeight.w900,
-                      letterSpacing: .7,
-                    )),
-                Text('إبداع • تصميم • حلول رقمية',
-                    style: TextStyle(color: Colors.blueGrey, fontSize: 10)),
-              ],
-            ),
-          ],
-        ),
+                      letterSpacing: .5)),
+              Text('إبداع • تصميم • حلول رقمية',
+                  style: TextStyle(color: Colors.blueGrey, fontSize: 10)),
+            ],
+          ),
+        ]),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: () => _notice(context, 'ستتوفر الإشعارات قريباً'),
             icon: const Icon(Icons.notifications_none_rounded,
                 color: brandNavy),
           ),
-          const SizedBox(width: 8),
         ],
       ),
       body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 280),
-        child: selectedIndex == 0
-            ? const _HomeContent(key: ValueKey('home'))
-            : _ComingSoonPage(
-                key: ValueKey(current),
-                title: current,
-              ),
+        duration: const Duration(milliseconds: 250),
+        child: KeyedSubtree(key: ValueKey(index), child: pages[index]),
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: selectedIndex,
-        onDestinationSelected: (value) =>
-            setState(() => selectedIndex = value),
+        selectedIndex: index,
+        onDestinationSelected: (v) => setState(() => index = v),
         backgroundColor: Colors.white,
         indicatorColor: const Color(0xFFE2F3FF),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        destinations: destinations
-            .map((item) => NavigationDestination(
-                  icon: Icon(item.$2),
-                  label: item.$1,
-                ))
+        destinations: tabs
+            .map((t) => NavigationDestination(icon: Icon(t.$2), label: t.$1))
             .toList(),
       ),
     );
   }
 }
 
-class _BrandMark extends StatelessWidget {
-  const _BrandMark();
+void _notice(BuildContext context, String message) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+  );
+}
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key, required this.onNavigate});
+  final ValueChanged<int> onNavigate;
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: 43,
-        height: 43,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [brandNavy, brandBlue, brandCyan],
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-          ),
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x332976D2),
-              blurRadius: 12,
-              offset: Offset(0, 5),
+  Widget build(BuildContext context) => ListView(
+        padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(26),
+              gradient: const LinearGradient(
+                  colors: [brandNavy, brandBlue, brandCyan],
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft),
+              boxShadow: const [
+                BoxShadow(
+                    color: Color(0x332976D2),
+                    blurRadius: 22,
+                    offset: Offset(0, 10))
+              ],
             ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: Image.asset('assets/alaa_logo.jpg', fit: BoxFit.cover),
-        ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    height: 132,
+                    width: 220,
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                        color: Colors.black,
+                        borderRadius: BorderRadius.circular(16)),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.asset('assets/alaa_logo.jpg',
+                          fit: BoxFit.contain),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const Text('أفكارك تستحق\nحضوراً استثنائياً',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 27,
+                        height: 1.35,
+                        fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                const Text(
+                    'نصنع لعلامتك التجارية تجربة بصرية ورقمية تليق بطموحك.',
+                    style: TextStyle(
+                        color: Color(0xFFE1F4FF), height: 1.8, fontSize: 13)),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () => onNavigate(1),
+                  style: FilledButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: brandNavy),
+                  child: const Text('اكتشف خدماتنا',
+                      style: TextStyle(fontWeight: FontWeight.w800)),
+                )
+              ],
+            ),
+          ),
+          const SizedBox(height: 25),
+          const SectionHeading(title: 'حلول إبداعية متكاملة',
+              subtitle: 'كل ما تحتاجه لبناء حضورك الرقمي في مكان واحد'),
+          const SizedBox(height: 12),
+          const ServiceCard(icon: Icons.palette_outlined,
+              title: 'التصميم والهوية البصرية',
+              description: 'هويات مميزة وتصاميم تترك أثراً'),
+          const ServiceCard(icon: Icons.language_rounded,
+              title: 'المواقع والحلول الرقمية',
+              description: 'مواقع عصرية وتجارب استخدام سلسة'),
+          const ServiceCard(icon: Icons.phone_android_rounded,
+              title: 'البرامج والتطبيقات',
+              description: 'أفكارك تتحول إلى حلول تقنية'),
+          const ServiceCard(icon: Icons.campaign_outlined,
+              title: 'التسويق وإدارة الحسابات',
+              description: 'حضور رقمي أقوى وتواصل أكثر فاعلية'),
+          const SizedBox(height: 14),
+          ActionBanner(
+              title: 'اكتشف باقاتنا',
+              subtitle: 'حلول متنوعة تناسب احتياج مشروعك',
+              icon: Icons.workspace_premium_rounded,
+              onTap: () => onNavigate(2)),
+          const SizedBox(height: 10),
+          ActionBanner(
+              title: 'شاهد أحدث أعمالنا',
+              subtitle: 'نماذج من الإبداع الذي نقدمه',
+              icon: Icons.auto_awesome_mosaic_rounded,
+              onTap: () => onNavigate(4)),
+        ],
       );
 }
 
-class _HomeContent extends StatelessWidget {
-  const _HomeContent({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 30),
-      children: [
-        Container(
-          padding: const EdgeInsets.all(23),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            gradient: const LinearGradient(
-              colors: [brandNavy, brandBlue, brandCyan],
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x332976D2),
-                blurRadius: 24,
-                offset: Offset(0, 12),
-              ),
-            ],
-          ),
-          child: Stack(
-            children: [
-              Positioned(
-                left: -20,
-                top: -30,
-                child: Container(
-                  width: 130,
-                  height: 130,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(.07),
-                  ),
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(.13),
-                      borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: Colors.white24),
-                    ),
-                    child: const Text(
-                      'YOUR DIGITAL CREATIVE PARTNER',
-                      style: TextStyle(
-                          color: Colors.white, fontSize: 9, letterSpacing: 1),
-                    ),
-                  ),
-                  const SizedBox(height: 19),
-                  const Text(
-                    'أفكارك تستحق\nحضوراً استثنائياً',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 29,
-                      height: 1.4,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'نصنع لعلامتك التجارية تجربة بصرية ورقمية تليق بطموحك.',
-                    style: TextStyle(
-                        color: Color(0xFFE1F4FF), height: 1.8, fontSize: 13),
-                  ),
-                  const SizedBox(height: 19),
-                  FilledButton(
-                    onPressed: () {},
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: brandNavy,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 19, vertical: 13),
-                    ),
-                    child: const Text('اكتشف خدماتنا',
-                        style: TextStyle(fontWeight: FontWeight.w800)),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 27),
-        const Text('حلول إبداعية متكاملة',
-            style: TextStyle(
-                color: brandNavy, fontSize: 21, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 6),
-        const Text('كل ما تحتاجه لبناء حضورك الرقمي في مكان واحد',
-            style: TextStyle(color: Colors.blueGrey, fontSize: 12)),
-        const SizedBox(height: 15),
-        const _ServiceTile(
-          icon: Icons.palette_outlined,
-          title: 'التصميم والهوية البصرية',
-          subtitle: 'هوية تميزك وتصاميم تترك أثراً',
-        ),
-        const _ServiceTile(
-          icon: Icons.language_rounded,
-          title: 'المواقع والحلول الرقمية',
-          subtitle: 'مواقع عصرية وتجارب استخدام سلسة',
-        ),
-        const _ServiceTile(
-          icon: Icons.phone_android_rounded,
-          title: 'البرامج والتطبيقات',
-          subtitle: 'أفكارك تتحول إلى حلول تقنية',
-        ),
-        const _ServiceTile(
-          icon: Icons.campaign_outlined,
-          title: 'التسويق وإدارة الحسابات',
-          subtitle: 'حضور رقمي أقوى وتواصل أكثر فاعلية',
-        ),
-        const SizedBox(height: 18),
-        Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: const Color(0xFFE3EDF7)),
-          ),
-          child: const Row(
-            children: [
-              Icon(Icons.rocket_launch_rounded, color: brandBlue, size: 30),
-              SizedBox(width: 13),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('لديك فكرة؟ لنبدأ بتنفيذها',
-                        style: TextStyle(
-                            color: brandNavy, fontWeight: FontWeight.w900)),
-                    SizedBox(height: 4),
-                    Text('اطلب خدمتك ودع الباقي علينا.',
-                        style: TextStyle(
-                            color: Colors.blueGrey, fontSize: 11)),
-                  ],
-                ),
-              ),
-              Icon(Icons.arrow_back_ios_new_rounded,
-                  color: brandBlue, size: 17),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ServiceTile extends StatelessWidget {
-  const _ServiceTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final IconData icon;
+class SectionHeading extends StatelessWidget {
+  const SectionHeading({super.key, required this.title, required this.subtitle});
   final String title;
   final String subtitle;
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(
+              color: brandNavy, fontSize: 21, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 5),
+          Text(subtitle,
+              style: const TextStyle(color: Colors.blueGrey, fontSize: 12)),
+        ],
+      );
+}
 
+class ServiceCard extends StatelessWidget {
+  const ServiceCard({super.key, required this.icon,
+      required this.title, required this.description});
+  final IconData icon;
+  final String title;
+  final String description;
   @override
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(19),
-          border: Border.all(color: const Color(0xFFE3EDF7)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 47,
-              height: 47,
-              decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFE3EDF7))),
+        child: Row(children: [
+          Container(
+            width: 48, height: 48,
+            decoration: BoxDecoration(
                 color: const Color(0xFFE8F5FF),
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: Icon(icon, color: brandBlue, size: 24),
+                borderRadius: BorderRadius.circular(15)),
+            child: Icon(icon, color: brandBlue, size: 25),
+          ),
+          const SizedBox(width: 13),
+          Expanded(child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(
+                    color: brandNavy, fontSize: 13,
+                    fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
+                Text(description, style: const TextStyle(
+                    color: Colors.blueGrey, fontSize: 11)),
+              ])),
+          const Icon(Icons.chevron_left_rounded, color: brandSky),
+        ]),
+      );
+}
+
+class ServicesPage extends StatelessWidget {
+  const ServicesPage({super.key});
+  static const services = [
+    (Icons.brush_rounded, 'التصميم الجرافيكي', 'تصاميم إعلانية ومحتوى بصري احترافي'),
+    (Icons.diamond_outlined, 'الهوية البصرية', 'شعار وهوية متكاملة تعكس شخصية مشروعك'),
+    (Icons.web_rounded, 'تصميم المواقع', 'مواقع تعريفية ومتاجر وتجارب رقمية'),
+    (Icons.apps_rounded, 'البرامج والتطبيقات', 'حلول تقنية مصممة حسب احتياجك'),
+    (Icons.campaign_rounded, 'التسويق الإلكتروني', 'خطط تسويقية وحملات رقمية'),
+    (Icons.groups_rounded, 'إدارة الحسابات', 'إدارة المحتوى والنشر والمتابعة'),
+  ];
+  @override
+  Widget build(BuildContext context) => ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const SectionHeading(title: 'خدماتنا',
+              subtitle: 'نحوّل أفكارك إلى حضور بصري ورقمي مميز'),
+          const SizedBox(height: 16),
+          ...services.map((s) => ServiceCard(
+              icon: s.$1, title: s.$2, description: s.$3)),
+          const SizedBox(height: 8),
+          FilledButton.icon(
+            onPressed: () => _requestDialog(context, 'طلب خدمة'),
+            icon: const Icon(Icons.send_rounded),
+            label: const Text('اطلب خدمتك الآن'),
+          )
+        ],
+      );
+}
+
+class PackagesPage extends StatelessWidget {
+  const PackagesPage({super.key});
+  static const packages = [
+    ('باقة الانطلاقة الرقمية', 'للمشاريع الناشئة وبداية حضور احترافي',
+        Icons.rocket_launch_rounded, 'تفاصيل الباقة عند الطلب'),
+    ('باقة الهوية المتكاملة', 'لبناء علامة تجارية واضحة ومميزة',
+        Icons.workspace_premium_rounded, 'تفاصيل الباقة عند الطلب'),
+    ('باقة الحضور الرقمي', 'لتطوير حضورك عبر المنصات الرقمية',
+        Icons.public_rounded, 'تفاصيل الباقة عند الطلب'),
+  ];
+  @override
+  Widget build(BuildContext context) => ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const SectionHeading(title: 'باقاتنا',
+              subtitle: 'اختر الباقة الأقرب لاحتياج مشروعك'),
+          const SizedBox(height: 16),
+          ...packages.map((p) => Container(
+                margin: const EdgeInsets.only(bottom: 14),
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: const Color(0xFFDCEBFA)),
+                    boxShadow: const [BoxShadow(
+                        color: Color(0x0D0A2855),
+                        blurRadius: 14, offset: Offset(0, 5))]),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 52, height: 52,
+                      decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                              colors: [brandBlue, brandCyan]),
+                          borderRadius: BorderRadius.circular(16)),
+                      child: Icon(p.$3, color: Colors.white, size: 27),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(p.$1, style: const TextStyle(
+                        color: brandNavy, fontSize: 18,
+                        fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 6),
+                    Text(p.$2, style: const TextStyle(
+                        color: Colors.blueGrey, fontSize: 12)),
+                    const SizedBox(height: 13),
+                    Row(children: [
+                      const Icon(Icons.info_outline,
+                          size: 17, color: brandBlue),
+                      const SizedBox(width: 6),
+                      Text(p.$4, style: const TextStyle(
+                          color: brandBlue, fontWeight: FontWeight.w700,
+                          fontSize: 12)),
+                    ]),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: () => _requestDialog(context, p.$1),
+                        child: const Text('استفسر عن الباقة'),
+                      ),
+                    )
+                  ],
+                ),
+              )),
+        ],
+      );
+}
+
+class OffersPage extends StatelessWidget {
+  const OffersPage({super.key});
+  @override
+  Widget build(BuildContext context) => ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const SectionHeading(title: 'العروض والتخفيضات',
+              subtitle: 'عروض استثنائية، وفرص مميزة'),
+          const SizedBox(height: 18),
+          Container(
+            padding: const EdgeInsets.all(22),
+            decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                gradient: const LinearGradient(
+                    colors: [brandNavy, brandBlue, brandCyan],
+                    begin: Alignment.topRight, end: Alignment.bottomLeft)),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.local_offer_rounded,
+                    color: Colors.white, size: 36),
+                SizedBox(height: 16),
+                Text('ترقبوا عروضنا القادمة',
+                    style: TextStyle(color: Colors.white,
+                        fontSize: 22, fontWeight: FontWeight.w900)),
+                SizedBox(height: 8),
+                Text('نعمل على تجهيز عروض مميزة لخدمات التصميم والحلول الرقمية.',
+                    style: TextStyle(color: Color(0xFFE1F4FF),
+                        height: 1.8, fontSize: 13)),
+              ],
             ),
-            const SizedBox(width: 13),
-            Expanded(
+          ),
+          const SizedBox(height: 16),
+          const InfoCard(
+              icon: Icons.notifications_active_outlined,
+              title: 'ابقَ على اطلاع',
+              subtitle: 'ستظهر العروض النشطة هنا عند إضافتها من لوحة الإدارة.'),
+        ],
+      );
+}
+
+class PortfolioPage extends StatelessWidget {
+  const PortfolioPage({super.key});
+  static const works = [
+    (Icons.storefront_rounded, 'الهويات التجارية'),
+    (Icons.ads_click_rounded, 'التصاميم الإعلانية'),
+    (Icons.web_rounded, 'المواقع الإلكترونية'),
+    (Icons.phone_iphone_rounded, 'التطبيقات والواجهات'),
+  ];
+  @override
+  Widget build(BuildContext context) => ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const SectionHeading(title: 'معرض أعمالنا',
+              subtitle: 'مساحة لعرض نماذج من مشاريعنا الإبداعية'),
+          const SizedBox(height: 16),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: works.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2, crossAxisSpacing: 12,
+                mainAxisSpacing: 12, childAspectRatio: .95),
+            itemBuilder: (context, i) => Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFDCEBFA))),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(title,
-                      style: const TextStyle(
-                          color: brandNavy,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  Text(subtitle,
-                      style: const TextStyle(
-                          color: Colors.blueGrey, fontSize: 10)),
+                  Container(
+                    width: 68, height: 68,
+                    decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                            colors: [brandNavy, brandBlue, brandCyan]),
+                        borderRadius: BorderRadius.circular(20)),
+                    child: Icon(works[i].$1,
+                        color: Colors.white, size: 34),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(works[i].$2, textAlign: TextAlign.center,
+                      style: const TextStyle(color: brandNavy,
+                          fontWeight: FontWeight.w800, fontSize: 13)),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_left_rounded, color: brandSky),
-          ],
+          ),
+          const SizedBox(height: 14),
+          const Text('سيتم عرض صور المشاريع الفعلية عند ربط معرض الأعمال.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.blueGrey, fontSize: 11)),
+        ],
+      );
+}
+
+class AccountPage extends StatelessWidget {
+  const AccountPage({super.key});
+  @override
+  Widget build(BuildContext context) => ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const SectionHeading(title: 'حسابي',
+              subtitle: 'تواصل معنا وابدأ طلبك بسهولة'),
+          const SizedBox(height: 18),
+          const InfoCard(icon: Icons.person_outline_rounded,
+              title: 'ملف العميل',
+              subtitle: 'يمكن تفعيل الحسابات ومتابعة الطلبات بعد ربط قاعدة البيانات.'),
+          const SizedBox(height: 10),
+          const InfoCard(icon: Icons.receipt_long_outlined,
+              title: 'طلباتي',
+              subtitle: 'ستظهر طلباتك وحالة تنفيذها في هذا القسم.'),
+          const SizedBox(height: 10),
+          const InfoCard(icon: Icons.support_agent_rounded,
+              title: 'الدعم والتواصل',
+              subtitle: 'يسعدنا استقبال استفساراتك وطلباتك.'),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: () => _requestDialog(context, 'طلب جديد'),
+            icon: const Icon(Icons.add_circle_outline),
+            label: const Text('إنشاء طلب خدمة'),
+          ),
+        ],
+      );
+}
+
+class InfoCard extends StatelessWidget {
+  const InfoCard({super.key, required this.icon,
+      required this.title, required this.subtitle});
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFE3EDF7))),
+        child: Row(children: [
+          Icon(icon, color: brandBlue, size: 27),
+          const SizedBox(width: 12),
+          Expanded(child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(
+                    color: brandNavy, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 5),
+                Text(subtitle, style: const TextStyle(
+                    color: Colors.blueGrey, fontSize: 11, height: 1.6)),
+              ])),
+        ]),
+      );
+}
+
+class ActionBanner extends StatelessWidget {
+  const ActionBanner({super.key, required this.title,
+      required this.subtitle, required this.icon, required this.onTap});
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFE3EDF7))),
+          child: Row(children: [
+            Icon(icon, color: brandBlue, size: 28),
+            const SizedBox(width: 12),
+            Expanded(child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(
+                      color: brandNavy, fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 3),
+                  Text(subtitle, style: const TextStyle(
+                      color: Colors.blueGrey, fontSize: 11)),
+                ])),
+            const Icon(Icons.arrow_back_ios_new_rounded,
+                color: brandBlue, size: 16),
+          ]),
         ),
       );
 }
 
-class _ComingSoonPage extends StatelessWidget {
-  const _ComingSoonPage({super.key, required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.auto_awesome_rounded,
-                color: brandBlue, size: 48),
-            const SizedBox(height: 12),
-            Text(title,
-                style: const TextStyle(
-                    color: brandNavy,
-                    fontSize: 23,
-                    fontWeight: FontWeight.w900)),
-            const SizedBox(height: 7),
-            const Text('هذا القسم ضمن مراحل تجهيز التطبيق الجديد.',
-                style: TextStyle(color: Colors.blueGrey, fontSize: 12)),
-          ],
+void _requestDialog(BuildContext context, String subject) {
+  final name = TextEditingController();
+  final details = TextEditingController();
+  showDialog(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(subject, style: const TextStyle(
+          color: brandNavy, fontWeight: FontWeight.w900)),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(controller: name,
+              decoration: const InputDecoration(
+                  labelText: 'الاسم', border: OutlineInputBorder())),
+          const SizedBox(height: 10),
+          TextField(controller: details, maxLines: 3,
+              decoration: const InputDecoration(
+                  labelText: 'تفاصيل الطلب',
+                  border: OutlineInputBorder())),
+          const SizedBox(height: 8),
+          const Text('نموذج أولي: سيتم حفظ وإرسال الطلب بعد ربط قاعدة البيانات.',
+              style: TextStyle(color: Colors.blueGrey, fontSize: 10)),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('إغلاق')),
+        FilledButton(
+          onPressed: () {
+            Navigator.pop(dialogContext);
+            _notice(context, 'واجهة الطلب جاهزة، وسيتم تفعيل الإرسال بعد ربط قاعدة البيانات.');
+          },
+          child: const Text('إرسال'),
         ),
-      );
+      ],
+    ),
+  );
 }
