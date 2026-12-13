@@ -153,7 +153,7 @@ class HomePage extends StatelessWidget {
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(foregroundColor: navy, padding: const EdgeInsets.symmetric(vertical: 15), side: const BorderSide(color: Color(0xFFB9DDF6)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
             onPressed: () => openWhatsApp('مرحباً، أريد الاستفسار عن خدمات ALAA DESIGNER'),
-            icon: const Icon(Icons.whatsapp),
+            icon: const Icon(Icons.chat),
             label: const Text('تواصل عبر واتساب'),
           ),
           const SizedBox(height: 22),
