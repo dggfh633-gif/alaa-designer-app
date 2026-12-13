@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'backend/supabase_config.dart';
 
 const brandBlue = Color(0xFF1976D2);
 const brandCyan = Color(0xFF29B6F6);
@@ -7,7 +8,11 @@ const brandNavy = Color(0xFF0A2855);
 const brandSky = Color(0xFF4FC3F7);
 const pageBg = Color(0xFFF4F8FD);
 
-void main() => runApp(const AlaaDesignerApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await SupabaseConfig.initialize();
+  runApp(const AlaaDesignerApp());
+}
 
 class AlaaDesignerApp extends StatelessWidget {
   const AlaaDesignerApp({super.key});
