@@ -273,31 +273,129 @@ class ServiceCard extends StatelessWidget {
       );
 }
 
-class ServicesPage extends StatelessWidget {
+class ServicesPage extends StatefulWidget {
   const ServicesPage({super.key});
-  static const services = [
-    (Icons.brush_rounded, 'التصميم الجرافيكي', 'تصاميم إعلانية ومحتوى بصري احترافي'),
-    (Icons.diamond_outlined, 'الهوية البصرية', 'شعار وهوية متكاملة تعكس شخصية مشروعك'),
-    (Icons.web_rounded, 'تصميم المواقع', 'مواقع تعريفية ومتاجر وتجارب رقمية'),
-    (Icons.apps_rounded, 'البرامج والتطبيقات', 'حلول تقنية مصممة حسب احتياجك'),
-    (Icons.campaign_rounded, 'التسويق الإلكتروني', 'خطط تسويقية وحملات رقمية'),
-    (Icons.groups_rounded, 'إدارة الحسابات', 'إدارة المحتوى والنشر والمتابعة'),
-  ];
+  @override
+  State<ServicesPage> createState() => _ServicesPageState();
+}
+
+class _ServicesPageState extends State<ServicesPage> {
+  Future<List<Map<String, dynamic>>>? _servicesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadServices();
+  }
+
+  void _loadServices() {
+    final client = SupabaseConfig.client;
+    setState(() {
+      _servicesFuture = client == null
+          ? Future.error('تعذر الاتصال بقاعدة البيانات. تحقق من إعدادات الاتصال.')
+          : client
+              .from('app_services')
+              .select('id,title,description,image_url,is_active,sort_order')
+              .eq('is_active', true)
+              .order('sort_order')
+              .then((rows) => List<Map<String, dynamic>>.from(rows));
+    });
+  }
+
   @override
   Widget build(BuildContext context) => ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          const SectionHeading(title: 'خدماتنا',
+          const SectionHeading(
+              title: 'خدماتنا',
               subtitle: 'نحوّل أفكارك إلى حضور بصري ورقمي مميز'),
           const SizedBox(height: 16),
-          ...services.map((s) => ServiceCard(
-              icon: s.$1, title: s.$2, description: s.$3)),
+          FutureBuilder<List<Map<String, dynamic>>>(
+            future: _servicesFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Padding(
+                  padding: EdgeInsets.all(36),
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+              if (snapshot.hasError) {
+                return InfoCard(
+                  icon: Icons.cloud_off_rounded,
+                  title: 'تعذر تحميل الخدمات',
+                  subtitle: 'تحقق من اتصال الإنترنت وإعدادات قاعدة البيانات، ثم أعد المحاولة.',
+                );
+              }
+              final services = snapshot.data ?? [];
+              if (services.isEmpty) {
+                return const InfoCard(
+                  icon: Icons.inbox_outlined,
+                  title: 'لا توجد خدمات منشورة حالياً',
+                  subtitle: 'ستظهر الخدمات هنا عند إضافتها وتفعيلها من قاعدة البيانات.',
+                );
+              }
+              return Column(
+                children: services.map((service) {
+                  final title = (service['title'] ?? '').toString();
+                  final description = (service['description'] ?? '').toString();
+                  final imageUrl = (service['image_url'] ?? '').toString();
+                  if (imageUrl.isNotEmpty) {
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: const Color(0xFFE3EDF7)),
+                      ),
+                      child: Row(children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.network(
+                            imageUrl,
+                            width: 54,
+                            height: 54,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const Icon(
+                                Icons.image_not_supported_outlined,
+                                color: brandBlue, size: 34),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(title, style: const TextStyle(
+                                color: brandNavy, fontWeight: FontWeight.w800)),
+                            const SizedBox(height: 4),
+                            Text(description, style: const TextStyle(
+                                color: Colors.blueGrey, fontSize: 11)),
+                          ],
+                        )),
+                      ]),
+                    );
+                  }
+                  return ServiceCard(
+                    icon: Icons.auto_awesome_rounded,
+                    title: title,
+                    description: description,
+                  );
+                }).toList(),
+              );
+            },
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _loadServices,
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text('تحديث الخدمات'),
+          ),
           const SizedBox(height: 8),
           FilledButton.icon(
             onPressed: () => _requestDialog(context, 'طلب خدمة'),
             icon: const Icon(Icons.send_rounded),
             label: const Text('اطلب خدمتك الآن'),
-          )
+          ),
         ],
       );
 }
